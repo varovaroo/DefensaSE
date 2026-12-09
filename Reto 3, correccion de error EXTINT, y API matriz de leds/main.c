@@ -1,25 +1,24 @@
 #include <stdint.h>
-#include "lpc2378.h" 
+#include "lpc2378.h"
 #include "uart.h"
 
 volatile uint8_t flags;
 
-
-const char* uint8_tToString(uint8_t number)
+const char *uint8_tToString(uint8_t number)
 {
     static char sNumber[3];
-    if(number >= 100)
+    if (number >= 100)
     {
         sNumber[0] = (number / 100) + '0';
         number %= 100;
-        if(number >= 10)
+        if (number >= 10)
             sNumber[1] = (number / 10) + '0';
         else
-            sNumber[1] = '0'; 
+            sNumber[1] = '0';
         number %= 10;
-        sNumber[2] = number + '0'; 
+        sNumber[2] = number + '0';
     }
-    else if(number >= 10)
+    else if (number >= 10)
     {
         sNumber[0] = (number / 10) + '0';
         number %= 10;
@@ -64,7 +63,8 @@ void irq_handler_c(void)
 /* Required by startup.S */
 void fiq_handler_c(void)
 {
-    for (;;) {
+    for (;;)
+    {
     }
 }
 
@@ -79,7 +79,7 @@ int main(void)
 
     lpc_uart myUart1;
     uint8_t err = uart_init(1, 9600, &myUart1);
-    if(err == ERR_UART_OK)
+    if (err == ERR_UART_OK)
     {
         FIO2SET0 = (1u << 0);
     }
@@ -93,14 +93,16 @@ int main(void)
     }
     else
         FIO2SET0 = (1u << 3);
-    if(myUart1.configured)
+    if (myUart1.configured)
         uart_print(&myUart1, "hola, versión 2!\r\n");
 
-    EXTMODE &= ~(1u << 0);
-    EXTPOLAR &= ~(1u << 0);
-    EXTINT = (1u << 0);
+    EXTMODE |= (1u << 0); // EXTMODE decide cómo se dispara EINT0. Con 0 es por nivel y con 1 es por flanco.
+    // EXTMODE tenía el bit 0 a 0, de modo que la IRQ se redisparaba mientras el botón seguía pulsado y el contador se incrementaba varias veces por pulsación.
+    // Se pone a 1 (flanco)
+    EXTPOLAR &= ~(1u << 0); // flanco de bajada= pulsacion (pull-up)
+    EXTINT = (1u << 0);     // limpiamos el EXTINT
     VICIntSelect &= ~(1u << 14);
-    
+
     uint8_t counter = 0;
 
     PCLKSEL0 &= ~(1u << 3);
@@ -109,15 +111,15 @@ int main(void)
 
     flags = 0;
     // habilitamos la interrupción por EINT0
-    VICIntEnable |=(1u << 14);
-    while(1)
+    VICIntEnable |= (1u << 14);
+    while (1)
     {
-        if(flags)
+        if (flags)
         {
             if (flags & (1u << 0))
                 uart_print(&myUart1, "botón pulsado!\r\n ");
             counter++;
-            FIO2CLR0 = ~counter; 
+            FIO2CLR0 = ~counter;
             FIO2SET0 = counter;
             uart_print(&myUart1, "printing number: ");
             uart_print(&myUart1, uint8_tToString(counter));
