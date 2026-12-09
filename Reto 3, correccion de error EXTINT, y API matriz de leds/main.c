@@ -112,7 +112,7 @@ int main(void)
     else
         FIO2SET0 = (1u << 3);
     if (myUart1.configured)
-        uart_print(&myUart1, "hola, versión 2!\r\n");
+        uart_print(&myUart1, "hola, versión 3(antirrebote)!\r\n");
 
     EXTMODE |= (1u << 0); // EXTMODE decide cómo se dispara EINT0. Con 0 es por nivel y con 1 es por flanco.
     // EXTMODE tenía el bit 0 a 0, de modo que la IRQ se redisparaba mientras el botón seguía pulsado y el contador se incrementaba varias veces por pulsación.
