@@ -1,8 +1,11 @@
 #include <stdint.h>
 #include "lpc2378.h"
 #include "uart.h"
-
+// ventana antirrebote en ms: los rebotes de un pulsador duran unos pocos ms
+#define DEBOUNCE_MS 50u
 volatile uint8_t flags;
+// 1 mientras la ventana antirrebote, los flancos se ignoran
+volatile uint8_t debouncing;
 
 const char *uint8_tToString(uint8_t number)
 {
@@ -55,8 +58,23 @@ void irq_handler_c(void)
 {
     if (VICIRQStatus & (1u << 14))
     {
-        flags |= (1u << 0);
-        EXTINT = (1u << 0);
+        EXTINT = (1u << 0); // borramos la causa de la interrupción, para evitar que IRQ se quede pillada
+        if (!debouncing)
+        {
+            debouncing = 1;
+            flags |= (1u << 0);
+            T0TCR = (1 << 1); // reseteamos el timer0
+            T0TCR = (1 << 0); // habilitamos el timer0
+        }
+    }
+
+    // TIMER0: ha pasado la ventana de antirrebote
+    if (VICIRQStatus & (1u << 4))
+    {
+        T0IR = 255u;         // borra el flag del timer
+        T0TCR = 0u;          // paramos el timer
+        EXTINT |= (1u << 0); // descartamos los flancos de rebote
+        debouncing = 0;      // el boton buelve a contar
     }
 }
 
@@ -105,11 +123,18 @@ int main(void)
 
     uint8_t counter = 0;
 
+    // TIMER0 como temporizador antirrebote
     PCLKSEL0 &= ~(1u << 3);
-    PCLKSEL0 |= (1u << 2);
+    PCLKSEL0 |= (1u << 2); // PCLK del timer = 4Mhz
     T0PR = 3999u;
 
+    T0MR0 = DEBOUNCE_MS;        // comparamos con la ventana de antirrebote
+    T0MCR = 3u;                 // interrupcion y reset del timer
+    T0TCR = (1 << 1);           // contador a 0
+    T0IR = 255u;                // limpiamas el flag
+    VICIntSelect &= ~(1u << 4); // IRQ para timer0
     flags = 0;
+    debouncing = 0;
     // habilitamos la interrupción por EINT0
     VICIntEnable |= (1u << 14);
     while (1)
