@@ -137,6 +137,8 @@ int main(void)
     debouncing = 0;
     // habilitamos la interrupción por EINT0
     VICIntEnable |= (1u << 14);
+    // habilitamos la interrupción por timer0
+    VICIntEnable |= (1u << 4);
     while (1)
     {
         if (flags)
