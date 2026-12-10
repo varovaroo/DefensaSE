@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include "lpc2378.h"
 #include "uart.h"
+#include "leds.h"
 // ventana antirrebote en ms: los rebotes de un pulsador duran unos pocos ms
 #define DEBOUNCE_MS 50u
 volatile uint8_t flags;
@@ -88,10 +89,11 @@ void fiq_handler_c(void)
 
 int main(void)
 {
-    PINSEL4 &= ~(0b1100001111111111111111);
+    leds_init();
+
+    PINSEL4 &= ~(3u << 20);         //
     PINSEL4 |= (1u << 20);
 
-    FIO2DIR0 |= 255u;
     FIO2DIR1 &= ~(1 << 2);
     PINMODE4 &= ~(3u << 20);
 
@@ -99,20 +101,20 @@ int main(void)
     uint8_t err = uart_init(1, 9600, &myUart1);
     if (err == ERR_UART_OK)
     {
-        FIO2SET0 = (1u << 0);
+        leds_on(1u << 0);           //
     }
     else if (err == ERR_UART_INVALID_UART)
     {
-        FIO2SET0 = (1u << 1);
+        leds_on(1u << 1);           //
     }
     else if (err == ERR_UART_INVALID_BAUDS)
     {
-        FIO2SET0 = (1u << 2);
+        leds_on(1u << 2);           //
     }
     else
-        FIO2SET0 = (1u << 3);
+        leds_on(1u << 3);           //
     if (myUart1.configured)
-        uart_print(&myUart1, "hola, versión 3(antirrebote)!\r\n");
+        uart_print(&myUart1, "hola, versión 4(antirrebote y matriz de leds)!\r\n");
 
     EXTMODE |= (1u << 0); // EXTMODE decide cómo se dispara EINT0. Con 0 es por nivel y con 1 es por flanco.
     // EXTMODE tenía el bit 0 a 0, de modo que la IRQ se redisparaba mientras el botón seguía pulsado y el contador se incrementaba varias veces por pulsación.
@@ -146,8 +148,7 @@ int main(void)
             if (flags & (1u << 0))
                 uart_print(&myUart1, "botón pulsado!\r\n ");
             counter++;
-            FIO2CLR0 = ~counter;
-            FIO2SET0 = counter;
+            leds_write(counter);       //
             uart_print(&myUart1, "printing number: ");
             uart_print(&myUart1, uint8_tToString(counter));
             uart_print(&myUart1, "\r\n");
