@@ -10,7 +10,11 @@ volatile uint8_t debouncing;
 
 const char *uint8_tToString(uint8_t number)
 {
-    static char sNumber[3];
+    static char sNumber[4];     
+    /* 
+    El buffer era de 3 bytes y no habia sitio para el '\0', por tanto leía fuera del array
+    Se amplia a 4 y se agrega el carácter nulo 
+    */
     if (number >= 100)
     {
         sNumber[0] = (number / 100) + '0';
@@ -21,6 +25,7 @@ const char *uint8_tToString(uint8_t number)
             sNumber[1] = '0';
         number %= 10;
         sNumber[2] = number + '0';
+        sNumber[3] = 0;         // Carácter nulo
     }
     else if (number >= 10)
     {
