@@ -4,6 +4,8 @@
 #ifndef _UART_H_
 #define _UART_H_
 
+#include <stdint.h>
+
 enum{
     ERR_UART_OK = 0,
     ERR_UART_INVALID_UART,

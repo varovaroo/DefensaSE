@@ -80,7 +80,7 @@ void irq_handler_c(void)
         T0IR = 255u;         // borra el flag del timer
         T0TCR = 0u;          // paramos el timer
         EXTINT |= (1u << 0); // descartamos los flancos de rebote
-        debouncing = 0;      // el boton buelve a contar
+        debouncing = 0;      // el boton vuelve a contar
     }
 }
 
@@ -138,7 +138,7 @@ int main(void)
     T0MR0 = DEBOUNCE_MS;        // comparamos con la ventana de antirrebote
     T0MCR = 3u;                 // interrupcion y reset del timer
     T0TCR = (1 << 1);           // contador a 0
-    T0IR = 255u;                // limpiamas el flag
+    T0IR = 255u;                // limpiamos el flag
     VICIntSelect &= ~(1u << 4); // IRQ para timer0
     flags = 0;
     debouncing = 0;
