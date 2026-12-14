@@ -96,7 +96,8 @@ int main(void)
 {
     leds_init();
 
-    PINSEL4 &= ~(3u << 20); //
+    // P2.10 como EINT0: bits 20 y 21 del PINSEL4
+    PINSEL4 &= ~(3u << 20);
     PINSEL4 |= (1u << 20);
 
     FIO2DIR1 &= ~(1 << 2);
@@ -106,20 +107,20 @@ int main(void)
     uint8_t err = uart_init(1, 9600, &myUart1);
     if (err == ERR_UART_OK)
     {
-        leds_on(1u << 0); //
+        leds_on(1u << 0); // LED0: UART configurada
     }
     else if (err == ERR_UART_INVALID_UART)
     {
-        leds_on(1u << 1); //
+        leds_on(1u << 1); // LED1: UART inválida
     }
     else if (err == ERR_UART_INVALID_BAUDS)
     {
-        leds_on(1u << 2); //
+        leds_on(1u << 2); // LED2: baudios inválidos
     }
     else
-        leds_on(1u << 3); //
+        leds_on(1u << 3); // LED3: error desconocido
     if (myUart1.configured)
-        uart_print(&myUart1, "hola, versión 4(antirrebote y matriz de leds)!\r\n");
+        uart_print(&myUart1, "hola, versión final 1!\r\n");
 
     EXTMODE |= (1u << 0); // EXTMODE decide cómo se dispara EINT0. Con 0 es por nivel y con 1 es por flanco.
     // EXTMODE tenía el bit 0 a 0, de modo que la IRQ se redisparaba mientras el botón seguía pulsado y el contador se incrementaba varias veces por pulsación.
@@ -153,7 +154,7 @@ int main(void)
             if (flags & (1u << 0))
                 uart_print(&myUart1, "botón pulsado!\r\n ");
             counter++;
-            leds_write(counter); //
+            leds_write(counter); // contador en binario en los leds
             uart_print(&myUart1, "printing number: ");
             uart_print(&myUart1, uint8_tToString(counter));
             uart_print(&myUart1, "\r\n");
