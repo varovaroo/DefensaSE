@@ -10,10 +10,10 @@ volatile uint8_t debouncing;
 
 const char *uint8_tToString(uint8_t number)
 {
-    static char sNumber[4];     
-    /* 
+    static char sNumber[4];
+    /*
     El buffer era de 3 bytes y no habia sitio para el '\0', por tanto leía fuera del array
-    Se amplia a 4 y se agrega el carácter nulo 
+    Se amplia a 4 y se agrega el carácter nulo
     */
     if (number >= 100)
     {
@@ -25,7 +25,7 @@ const char *uint8_tToString(uint8_t number)
             sNumber[1] = '0';
         number %= 10;
         sNumber[2] = number + '0';
-        sNumber[3] = 0;         // Carácter nulo
+        sNumber[3] = 0; // Carácter nulo
     }
     else if (number >= 10)
     {
@@ -96,7 +96,7 @@ int main(void)
 {
     leds_init();
 
-    PINSEL4 &= ~(3u << 20);         //
+    PINSEL4 &= ~(3u << 20); //
     PINSEL4 |= (1u << 20);
 
     FIO2DIR1 &= ~(1 << 2);
@@ -106,18 +106,18 @@ int main(void)
     uint8_t err = uart_init(1, 9600, &myUart1);
     if (err == ERR_UART_OK)
     {
-        leds_on(1u << 0);           //
+        leds_on(1u << 0); //
     }
     else if (err == ERR_UART_INVALID_UART)
     {
-        leds_on(1u << 1);           //
+        leds_on(1u << 1); //
     }
     else if (err == ERR_UART_INVALID_BAUDS)
     {
-        leds_on(1u << 2);           //
+        leds_on(1u << 2); //
     }
     else
-        leds_on(1u << 3);           //
+        leds_on(1u << 3); //
     if (myUart1.configured)
         uart_print(&myUart1, "hola, versión 4(antirrebote y matriz de leds)!\r\n");
 
@@ -153,11 +153,16 @@ int main(void)
             if (flags & (1u << 0))
                 uart_print(&myUart1, "botón pulsado!\r\n ");
             counter++;
-            leds_write(counter);       //
+            leds_write(counter); //
             uart_print(&myUart1, "printing number: ");
             uart_print(&myUart1, uint8_tToString(counter));
             uart_print(&myUart1, "\r\n");
             flags = 0;
+        }
+        else
+        {
+            // modo idle: el procesador se pone a dormir hasta la siguiente interrupción, para ahorrar energía
+            PCON |= (1u << 0);
         }
     }
     return 0;
