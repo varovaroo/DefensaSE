@@ -63,8 +63,7 @@ clean:
 
 flash:
 	openocd -f interface/cmsis-dap.cfg -f mcb2300.cfg -c 'program $(TARGET).elf reset exit'
-	# openocd -f interface/jlink.cfg -f mcb2300.cfg -c "adapter speed 100" -c 'program $(TARGET).elf reset exit'
-	# ulink2, el blanco
-	# openocd -f interface/cmsis-dap.cfg -f mcb2300.cfg -c 'program $(TARGET).elf reset exit'
+# Con el programador J-Link (el negro) usar en su lugar:
+#	openocd -f interface/jlink.cfg -f mcb2300.cfg -c "adapter speed 100" -c 'program $(TARGET).elf reset exit'
 
-.PHONY: all clean dump
+.PHONY: all clean dump flash
